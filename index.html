@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Plates</title>
+<meta name="description" content="Fresh trending TikTok and Pinterest meals every morning, filtered by budget and time, with grocery lists and step-by-step directions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1f1a16,#f4ede6);--soft:light-dark(#6b625a,#b8ada2);--line:light-dark(#ece4dc,#2e2822);--card:light-dark(#ffffff,#211c17);--tom:#d9412b;--tomd:light-dark(#b8321f,#ef6a52);--butter:#ffc93c;--b:#ffcf4d;--l:#8cc96e;--d:#f07a5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tom);color:#fff;padding:28px 0 24px}
+.top{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{margin:6px 0 0;color:#ffe9e3;max-width:56ch}
+.upd{font-weight:600;color:#ffe9e3;font-size:14px}
+.ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin-top:22px;background:rgba(0,0,0,.14);border-radius:18px;padding:16px 18px}
+.ctrl label{display:block;font-weight:600;font-size:14px}
+.ctrl output{float:right;font-weight:700;color:var(--butter)}
+.ctrl small{display:block;color:#ffd9d0;font-size:13px;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--butter);margin:0}
+@media(max-width:640px){.ctrl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Daily Plates</h1>
+        <p>Fresh meals trending on TikTok and Pinterest, picked every morning. Each recipe makes 2 filling servings: eat one now, save one for later.</p>
+      </div>
+      <div class="upd" id="upd">Loading today's menu…</div>
+    </div>
+    <div class="ctrl">
+      <div>
+        <label for="budget">Budget per serving <output id="bOut">$6.00</output></label>
+        <input type="range" id="budget" min="2" max="10" step="0.5" value="6">
+        <small id="bHint"></small>
+      </div>
+      <div>
+        <label for="time">Max cooking time <output id="tOut">45 min</output></label>
+        <input type="range" id="time" min="10" max="60" step="5" value="45">
+        <small id="tHint"></small>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.meals{padding:22px 0 8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.tab[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tab i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tab span{opacity:.7;font-weight:500;margin-left:4px}
+.nav{margin-left:auto;display:flex;gap:8px}
+.nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 26px;scroll-padding:0 20px;align-items:flex-start;scroll-behavior:smooth;max-width:1240px;margin:0 auto}
+.note{color:var(--soft);font-size:13px;margin:10px 0 0}
+.cardx{flex:0 0 min(86vw,400px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 24px rgba(40,20,0,.07)}
+.hd{padding:18px 20px 16px;color:#2a1a0c}
+.hd .k{font-size:13px;font-weight:600;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+.hd h3{font-size:26px;margin:6px 0 12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:rgba(255,255,255,.62);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.tag.over{background:#2a1a0c;color:#fff}
+.bd{padding:16px 20px 20px}
+.bd h4{font-size:14px;margin:4px 0 8px;font-weight:700}
+.bd ul,.bd ol{list-style:none;margin:0 0 16px;padding:0}
+.bd li label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--tom);flex:none}
+li input:checked+span{text-decoration:line-through;color:var(--soft)}
+.bd ol li{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.bd ol li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px}
+.save{background:light-dark(#fff6e0,#2a2316);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+.src{display:block;margin:0 0 14px;font-weight:600;color:var(--tomd)}
+.pick{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--tom);background:transparent;color:var(--tomd);font-weight:700}
+.pick[aria-pressed=true]{background:var(--tom);color:#fff}
+.empty{padding:30px 20px;color:var(--soft)}
+</style>
+<section class="meals">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Meals">
+      <button class="tab" role="tab" data-m="b" aria-selected="true"><i style="background:var(--b)"></i>Breakfast<span id="cb"></span></button>
+      <button class="tab" role="tab" data-m="l" aria-selected="false"><i style="background:var(--l)"></i>Lunch<span id="cl"></span></button>
+      <button class="tab" role="tab" data-m="d" aria-selected="false"><i style="background:var(--d)"></i>Dinner<span id="cd"></span></button>
+      <div class="nav">
+        <button id="prev" type="button" aria-label="Previous meal">&#8592;</button>
+        <button id="next" type="button" aria-label="Next meal">&#8594;</button>
+      </div>
+    </div>
+    <p class="note">Swipe or use the arrows. Costs are rough US grocery estimates per serving; calories and protein are estimates per serving.</p>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Meal ideas"></div>
+</section>
+
+<style>
+.day{background:light-dark(#fff6e0,#231d12);padding:34px 0 40px;margin-top:10px}
+.day h2{font-size:clamp(28px,4vw,40px)}
+.day>.wrap>p{color:var(--soft);margin:6px 0 20px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.slot{background:var(--card);border-radius:18px;padding:16px;border-top:6px solid}
+.slot .k{font-size:13px;font-weight:600;color:var(--soft)}
+.slot h3{font-size:21px;margin:6px 0 4px}
+.slot small{color:var(--soft)}
+.slot.none h3{color:var(--soft);font-family:Inter,sans-serif;font-size:15px;font-weight:500}
+.totals{display:flex;flex-wrap:wrap;gap:12px 36px;margin:20px 0}
+.totals div{font-size:14px;color:var(--soft);max-width:22ch}
+.totals strong{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:34px;color:var(--ink)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:-6px 0 22px;max-width:560px}
+.bar i{display:block;height:100%;background:var(--tom);border-radius:99px}
+.glist{background:var(--card);border-radius:18px;padding:18px 20px}
+.glist .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.glist h3{font-size:24px}
+.glist h4{margin:14px 0 4px;font-size:14px}
+.glist ul{list-style:none;padding:0;margin:0;columns:2 260px}
+.glist li label{display:flex;gap:10px;padding:5px 0;break-inside:avoid;cursor:pointer}
+.btn{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+@media(max-width:720px){.slots{grid-template-columns:minmax(0,1fr)}}
+footer{padding:20px 0 30px;color:var(--soft);font-size:13px}
+</style>
+<section class="day">
+  <div class="wrap">
+    <h2>Your plan for today</h2>
+    <p>Pick one meal for each slot. Your grocery list and calorie count build themselves here.</p>
+    <div class="slots" id="slots"></div>
+    <div class="totals" id="totals"></div>
+    <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    <div class="glist">
+      <div class="row"><h3>Grocery list</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy" type="button">Copy list</button><button class="btn" id="clear" type="button">Clear picks</button></div></div>
+      <div id="glist"></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap">Recipes are inspired by trending posts; directions are written for this site, and each card links to the trend. Nutrition, prices and times are estimates. Refreshed every morning.</div></footer>
+
+<script>
+{
+const GOAL=3700;
+const M={b:["Breakfast","var(--b)"],l:["Lunch","var(--l)"],d:["Dinner","var(--d)"]};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Number(v).toFixed(2);
+let data={recipes:[]},all={},shown=[];
+let st={budget:6,time:45,picks:{},checks:{},date:''};
+
+function save(){try{localStorage.setItem('dailyPlates2',JSON.stringify(st))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('dailyPlates2')||'null');if(s)st={...st,...s}}catch(e){}}
+
+function hints(){
+  $('bOut').textContent=money(st.budget);
+  $('tOut').textContent=st.time>=60?'60+ min':st.time+' min';
+  $('bHint').textContent=st.budget<=3?'Budget-friendly':st.budget<=5?'Comfortable':st.budget<=7?'Room for salmon and steak':'Treat yourself';
+  $('tHint').textContent=st.time<=15?'Grab and go':st.time<=25?'Quick':st.time<=40?'A normal weeknight':'Slow and relaxed';
+}
+
+function choose(){
+  shown=[];
+  for(const k of ['b','l','d']){
+    const list=data.recipes.filter(r=>r.meal===k);
+    const tmax=st.time>=60?1e9:st.time;
+    let fit=list.filter(r=>r.cost<=st.budget&&r.time<=tmax).map(r=>({r,over:false}));
+    if(!fit.length)fit=list.slice().sort((a,b)=>Math.max(a.cost/st.budget,a.time/tmax)-Math.max(b.cost/st.budget,b.time/tmax)).slice(0,2).map(r=>({r,over:true}));
+    fit.forEach((p,i)=>shown.push({k,i,n:fit.length,...p}));
+    $('c'+k).textContent=fit[0]?.over?' · 0':' · '+fit.length;
+  }
+}
+
+function chk(key,txt){return `<li><label><input type="checkbox" data-c="${esc(key)}" ${st.checks[key]?'checked':''}><span>${esc(txt)}</span></label></li>`}
+
+function card(p){
+  const r=p.r,[name,col]=M[p.k],tmax=st.time>=60?1e9:st.time;
+  const over=[];if(r.cost>st.budget)over.push('over budget');if(r.time>tmax)over.push('takes longer');
+  const picked=st.picks[p.k]===r.id;
+  return `<article class="cardx" data-m="${p.k}" aria-label="${esc(name)} option ${p.i+1}">
+  <div class="hd" style="background:${col}">
+    <div class="k"><span>${esc(name)} · ${p.i+1} of ${p.n}</span><span>Trending on ${esc(r.platform)}</span></div>
+    <h3>${esc(r.name)}</h3>
+    <div class="tags"><span class="tag">${r.time} min</span><span class="tag">${money(r.cost)} / serving</span><span class="tag">~${r.cal} cal</span><span class="tag">${r.protein}g protein</span><span class="tag">2 servings</span>${p.over?`<span class="tag over">Closest match: ${over.join(', ')}</span>`:''}</div>
+  </div>
+  <div class="bd">
+    <a class="src" href="${esc(r.url)}" target="_blank" rel="noopener">See the original trend (${esc(r.src)}) ↗</a>
+    <h4>Grocery list: get these first</h4>
+    <ul>${r.ingredients.map((g,j)=>chk(r.id+'g'+j,g)).join('')}</ul>
+    <h4>Step by step</h4>
+    <ol>${r.steps.map((s,j)=>`<li><b>${j+1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
+    <p class="save"><strong>Serving #2:</strong> ${esc(r.save)}</p>
+    <button class="pick" type="button" data-p="${esc(r.id)}" data-k="${p.k}" aria-pressed="${picked}">${picked?'Picked for '+name.toLowerCase():'Pick this one'}</button>
+  </div></article>`;
+}
+
+function renderCards(keep){
+  const tr=$('track'),x=tr.scrollLeft;
+  tr.innerHTML=shown.length?shown.map(card).join(''):'<p class="empty">No recipes loaded yet.</p>';
+  if(keep)tr.scrollLeft=x;
+  observe();
+}
+
+function renderDay(){
+  let cal=0,cost=0,time=0,n=0;
+  $('slots').innerHTML=['b','l','d'].map(k=>{
+    const [name,col]=M[k],r=all[st.picks[k]];
+    if(!r)return `<div class="slot none" style="border-color:${col}"><div class="k">${name}</div><h3>Nothing picked yet</h3></div>`;
+    cal+=r.cal;cost+=r.cost*2;time+=r.time;n++;
+    return `<div class="slot" style="border-color:${col}"><div class="k">${name}</div><h3>${esc(r.name)}</h3><small>~${r.cal} cal · ${r.protein}g protein per serving</small></div>`;
+  }).join('');
+  if(n){
+    const best=Math.max(...['b','l','d'].map(k=>all[st.picks[k]]?.cal||0));
+    const four=cal+best;
+    $('totals').innerHTML=`<div><strong>${cal.toLocaleString()} cal</strong>eating one serving of each pick</div><div><strong>${four.toLocaleString()} cal</strong>if your 4th meal is a saved serving</div><div><strong>${money(cost)}</strong>groceries for ${n} recipe${n>1?'s':''} (2 servings each)</div><div><strong>${time} min</strong>total cooking</div>`;
+    $('bar').hidden=false;$('barFill').style.width=Math.min(100,four/GOAL*100)+'%';
+    $('bar').title=`${Math.round(four/GOAL*100)}% of your ${GOAL.toLocaleString()} calorie day`;
+    $('totals').insertAdjacentHTML('beforeend',`<div><strong>${GOAL.toLocaleString()}</strong>daily goal (${Math.round(four/GOAL*100)}% with 4 meals)</div>`);
+  }else{$('totals').innerHTML='';$('bar').hidden=true}
+  $('glist').innerHTML=n?['b','l','d'].filter(k=>all[st.picks[k]]).map(k=>{const r=all[st.picks[k]];return `<h4>${M[k][0]}: ${esc(r.name)}</h4><ul>${r.ingredients.map((g,j)=>chk(r.id+'g'+j,g)).join('')}</ul>`}).join(''):'<p style="color:var(--soft);margin:0">Pick a meal above and its ingredients show up here.</p>';
+}
+
+function refresh(keep){choose();renderCards(keep);renderDay();hints();save()}
+
+let io;
+function observe(){
+  io?.disconnect();
+  io=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.left-b.boundingClientRect.left)[0];if(v)setTab(v.target.dataset.m)},{root:$('track'),threshold:0.6});
+  document.querySelectorAll('.cardx').forEach(c=>io.observe(c));
+}
+function setTab(m){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===m))}
+const cards=()=>[...document.querySelectorAll('.cardx')];
+function curIdx(){const l=$('track').getBoundingClientRect().left;let b=0,d=1e9;cards().forEach((c,i)=>{const x=Math.abs(c.getBoundingClientRect().left-l-20);if(x<d){d=x;b=i}});return b}
+function go(i){const c=cards();i=Math.max(0,Math.min(c.length-1,i));c[i]?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})}
+
+$('prev').addEventListener('click',()=>go(curIdx()-1));
+$('next').addEventListener('click',()=>go(curIdx()+1));
+$('track').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(curIdx()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(curIdx()-1)}});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{setTab(t.dataset.m);go(cards().findIndex(c=>c.dataset.m===t.dataset.m))}));
+$('budget').addEventListener('input',e=>{st.budget=+e.target.value;refresh(false)});
+$('time').addEventListener('input',e=>{st.time=+e.target.value;refresh(false)});
+document.addEventListener('change',e=>{const k=e.target.dataset?.c;if(!k)return;st.checks[k]=e.target.checked;document.querySelectorAll('[data-c="'+CSS.escape(k)+'"]').forEach(x=>x.checked=e.target.checked);save()});
+document.addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const k=b.dataset.k,id=b.dataset.p;st.picks[k]=st.picks[k]===id?undefined:id;renderCards(true);renderDay();save()});
+$('clear').addEventListener('click',()=>{st.picks={};st.checks={};renderCards(true);renderDay();save()});
+$('copy').addEventListener('click',async()=>{
+  const lines=['b','l','d'].filter(k=>all[st.picks[k]]).map(k=>{const r=all[st.picks[k]];return M[k][0]+': '+r.name+'\n'+r.ingredients.map(g=>'- '+g).join('\n')});
+  const btn=$('copy');
+  if(!lines.length){btn.textContent='Pick a meal first'}else{try{await navigator.clipboard.writeText('Grocery list\n\n'+lines.join('\n\n'));btn.textContent='Copied'}catch(err){btn.textContent='Copy not allowed here'}}
+  setTimeout(()=>btn.textContent='Copy list',1500);
+});
+
+load();hints();
+$('budget').value=st.budget;$('time').value=st.time;
+fetch('recipes.json?'+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  data=d;all={};d.recipes.forEach(r=>all[r.id]=r);
+  if(st.date!==d.date){st.picks={};st.checks={};st.date=d.date}
+  const dt=new Date(d.date+'T12:00:00');
+  $('upd').textContent='Menu for '+dt.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' · '+d.recipes.length+' recipes';
+  refresh(false);
+}).catch(()=>{$('upd').textContent="Couldn't load today's menu. Try refreshing.";$('track').innerHTML='<p class="empty">Today\'s recipes didn\'t load. Refresh the page in a minute.</p>'});
+}
+</script>
+</body>
+</html>
