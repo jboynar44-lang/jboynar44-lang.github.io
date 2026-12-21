@@ -17,6 +17,8 @@ a{color:var(--accent2)}
 .navlink{color:var(--soft);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .navlink[aria-current=page]{background:var(--card2);color:var(--ink)}
 .navlink:hover{color:var(--ink)}
+.brand,.navlink{white-space:nowrap}
+@media(max-width:480px){.topbar .wrap{gap:4px}.brand{font-size:18px}.navlink{padding:8px 10px;font-size:15px}}
 
 /* hero band */
 .hero{background:var(--band);padding:28px 0 26px;border-bottom:1px solid var(--line)}
