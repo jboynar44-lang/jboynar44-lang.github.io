@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Menu · Daily Plates</title>
+<meta name="description" content="Every Daily Plates menu from the last 10 days, newest first, with full recipes.">
+<meta name="theme-color" content="#0d1219">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topbar" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./">Daily <b>Plates</b></a>
+    <a class="navlink" href="./">Today</a>
+    <a class="navlink" href="menu.html" aria-current="page">Full Menu</a>
+  </div>
+</nav>
+
+<style>
+.hero .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px}
+.jump a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--accent)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>Full menu</h1>
+    <p>Every menu from the last 10 days, newest first. Tap a dish to open the full recipe; tap again to close it.</p>
+    <div class="upd" id="upd">Loading menus…</div>
+    <div class="row"><button class="btn" id="openAll" type="button">Open all</button><button class="btn" id="closeAll" type="button">Close all</button></div>
+    <div class="jump" id="jump" aria-label="Jump to a day"></div>
+  </div>
+</header>
+
+<style>
+.days{padding:10px 20px 20px}
+.dayx{padding:26px 0 6px}
+.dayx>h2{font-size:clamp(24px,3.4vw,32px);display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.dayx>h2 small{font-family:Inter,sans-serif;font-size:14px;color:var(--soft);font-weight:500}
+.today{font-family:Inter,sans-serif;font-size:13px;font-weight:700;background:var(--accent);color:#06111f;border-radius:999px;padding:3px 10px}
+.grp{margin-top:14px}
+.grp>h3{font-family:Inter,sans-serif;font-size:14px;font-weight:700;color:var(--soft);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.grp>h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.item[open]{border-color:var(--accent)}
+.item summary{list-style:none;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 14px 8px 8px;cursor:pointer;min-height:64px}
+.item summary::-webkit-details-marker{display:none}
+.item .artbox{border-radius:10px;width:72px}
+.item .nm{font-weight:600;line-height:1.3}
+.item .meta{font-size:13px;color:var(--soft);margin-top:2px}
+.item .star{color:var(--accent);font-size:13px;font-weight:700}
+.chev{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--soft);transition:transform .2s}
+.item[open] .chev{transform:rotate(180deg);color:var(--ink)}
+.detail{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:6px 18px 18px;border-top:1px solid var(--line)}
+.detail .artbox{width:100%;border-radius:14px;margin-top:14px}
+.detail .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.why{background:var(--card2);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.close{margin-top:6px}
+@media(max-width:720px){.detail{grid-template-columns:minmax(0,1fr)}.detail .artbox{max-width:360px}}
+.empty{color:var(--soft);padding:30px 0}
+</style>
+<main class="days wrap" id="days"></main>
+<footer><div class="wrap">Menus older than 10 days are removed automatically. Nutrition, prices and times are estimates; pictures are drawings, not photos.</div></footer>
+
+<script src="art.js"></script>
+<script>
+{
+const M={b:["Breakfast","var(--b)"],l:["Lunch","var(--l)"],d:["Dinner","var(--d)"]};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+Number(v).toFixed(2);
+const draw=(r,k)=>window.PlateArt?PlateArt.svg(r.art,k||r.id):'';
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+function item(r,day,pick){
+  const uid=day+'-'+r.id,isPick=pick&&pick.id===r.id;
+  return `<details class="item" id="i-${esc(uid)}"><summary>
+    <div class="artbox ${r.meal}">${draw(r,uid+'t')}</div>
+    <div><div class="nm">${esc(r.name)}</div><div class="meta">${isPick?'<span class="star">★ Claude\'s pick · </span>':''}~${r.cal} cal · ${r.protein}g protein · ${r.time} min · ${money(r.cost)}/serving</div></div>
+    <span class="chev" aria-hidden="true">⌄</span></summary>
+    <div class="detail">
+      <div><div class="artbox ${r.meal}">${draw(r,uid+'d')}</div>
+        <div class="tags"><span class="mtag ${r.meal}">${M[r.meal][0]}</span><span class="pill">2 servings</span><span class="pill">Trending on ${esc(r.platform)}</span></div>
+        ${isPick?`<p class="why"><strong>Why it's today's pick:</strong> ${esc(pick.why)}</p>`:''}
+      </div>
+      <div class="rb">
+        <a class="src" href="${esc(r.url)}" target="_blank" rel="noopener">See the original trend (${esc(r.src)}) ↗</a>
+        <h4>Grocery list</h4><ul>${r.ingredients.map(g=>`<li class="plain">${esc(g)}</li>`).join('')}</ul>
+        <h4>Step by step</h4><ol>${r.steps.map((s,j)=>`<li><b>${j+1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
+        <p class="save"><strong>Serving #2:</strong> ${esc(r.save)}</p>
+        <button class="btn close" type="button" data-close="i-${esc(uid)}">Close recipe</button>
+      </div>
+    </div></details>`;
+}
+
+function dayBlock(d,i){
+  const groups=['b','l','d'].map(k=>{const rs=d.recipes.filter(r=>r.meal===k);if(!rs.length)return'';return `<div class="grp"><h3><i style="background:${M[k][1]}"></i>${M[k][0]} · ${rs.length}</h3>${rs.map(r=>item(r,d.date,d.pick)).join('')}</div>`}).join('');
+  return `<section class="dayx" id="day-${esc(d.date)}"><h2>${esc(fmt(d.date))}${i===0?'<span class="today">Today</span>':''}<small>${d.recipes.length} recipes</small></h2>${groups}</section>`;
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(!b)return;const el=document.getElementById(b.dataset.close);if(el){el.open=false;el.scrollIntoView({block:'nearest'})}});
+$('openAll').addEventListener('click',()=>document.querySelectorAll('.item').forEach(x=>x.open=true));
+$('closeAll').addEventListener('click',()=>document.querySelectorAll('.item').forEach(x=>x.open=false));
+
+const nc='?'+Date.now();
+fetch('menus/index.json'+nc).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async ix=>{
+  const dates=ix.dates.slice().sort().reverse().slice(0,10);
+  const menus=(await Promise.all(dates.map(dt=>fetch('menus/'+dt+'.json'+nc).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
+  if(!menus.length)throw 0;
+  menus.forEach(d=>d.recipes.forEach(r=>{if(!r.art&&d.art)r.art=d.art[r.id]}));
+  $('days').innerHTML=menus.map(dayBlock).join('');
+  $('jump').innerHTML=menus.map((d,i)=>`<a href="#day-${esc(d.date)}">${i===0?'Today':esc(new Date(d.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</a>`).join('');
+  const n=menus.reduce((a,d)=>a+d.recipes.length,0);
+  $('upd').textContent=`${menus.length} day${menus.length>1?'s':''} · ${n} recipes`;
+  if(location.hash){const t=document.getElementById(location.hash.slice(1));t?.scrollIntoView()}
+}).catch(()=>{$('upd').textContent="Couldn't load the menus. Try refreshing.";$('days').innerHTML='<p class="empty">The menus didn\'t load. Refresh the page in a minute.</p>'});
+}
+</script>
+</body>
+</html>
